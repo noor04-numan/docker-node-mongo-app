@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>MongoDB App</title>
+</head>
+<body>
+  <h1>My MongoDB App</h1>
+
+  <input id="title" placeholder="Title">
+  <input id="desc" placeholder="Description">
+  <button onclick="addData()">Add Tutorial</button>
+
+  <button onclick="loadData()">Load Tutorials</button>
+  <ul id="list"></ul>
+
+  <script>
+    async function loadData() {
+      const res = await fetch('http://localhost:8080/api/tutorials');
+      const data = await res.json();
+      const list = document.getElementById('list');
+      list.innerHTML = '';
+
+      data.forEach(t => {
+        const li = document.createElement('li');
+        li.textContent = t.title;
+        list.appendChild(li);
+      });
+    }
+
+    async function addData() {
+      const title = document.getElementById("title").value;
+      const description = document.getElementById("desc").value;
+
+      await fetch('http://localhost:8080/api/tutorials', {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          title: title,
+          description: description,
+          published: false
+        })
+      });
+
+      alert("Saved to database");
+      loadData();
+    }
+  </script>
+</body>
+</html>
